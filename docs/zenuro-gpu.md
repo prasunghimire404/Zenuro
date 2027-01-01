@@ -78,7 +78,7 @@ fn main() -> zenuro_core::Result<()> {
 
 | Platform / OS | Primary `wgpu` Backend(s) | Tested on This Repo | Supported Dtype (`zenuro-gpu`) | Notes |
 | --- | --- | --- | --- | --- |
-| Windows 10/11 (NVIDIA RTX 4060 Laptop GPU) | Vulkan (`gpu:0`), DirectX 12 (`gpu:1`), OpenGL (`gpu:2`) | Yes (`gpu_ops_match_cpu_reference`, `gpu_bench`) | `f32` | Universal WGSL `f32` support; no CUDA Toolkit required |
+| Windows 10/11 | Vulkan, DirectX 12, OpenGL | Yes (`gpu_ops_match_cpu_reference`, `gpu_bench`) | `f32` | Universal WGSL `f32` support; no CUDA Toolkit required |
 | Linux (Vulkan ICD: NVIDIA / AMD RADV / Intel ANV) | Vulkan | Target via `wgpu` | `f32` | Requires functional Vulkan driver (`vulkan-icd`) |
 | macOS (Apple Silicon / Intel) | Metal | Target via `wgpu` | `f32` | Uses native Metal compute pipelines through `wgpu` |
 | Headless / CPU-only CI (no GPU adapter) | `CpuBackend` (`wgpu` CPU adapters filtered out) | Yes (`CpuBackend` parity reference) | `f32` (`zenuro-tensor` uses `f64`/`f32`) | `WgpuBackend::new(0)` returns `Error::DeviceUnavailable`; callers fall back to `CpuBackend` |

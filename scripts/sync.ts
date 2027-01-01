@@ -76,11 +76,12 @@ const descriptions: Record<string, string> = {
 
 for (const path of readdirSync(from, { recursive: true }) as string[]) {
   // The CLI is private for now, so its page is not published
-  if (!path.endsWith('.md') || path === 'zenuro-cli.md') continue;
+  // Not published: the CLI page, and internal design, decision, benchmark and journal notes
+  if (!path.endsWith('.md') || /^(zenuro-cli\.md|benchmarks\.md|journal\.md|design\/|decisions\/)/.test(path)) continue;
   let text = readFileSync(join(from, path), 'utf8').replace(/\r\n/g, '\n');
   const title = path === 'zenuro.md' ? 'zenuro' : text.match(/^# (.+)$/m)?.[1].replace(/[\[\]`]/g, '') ?? basename(path, '.md');
   text = text
-    .replace(/\[([^\]]+)\]\([^)]*zenuro-cli\.md\)/g, '$1')
+    .replace(/\[([^\]]+)\]\([^)]*(?:zenuro-cli\.md|benchmarks\.md|journal\.md|design\/[^)]*|decisions\/[^)]*)\)/g, '$1')
     .replace(/^# .+$/m, '')
     .replace(/\]\((?:\.\.\/)+(Zenuro|Research)\//g, '](' + blob + '$1/')
     .replace(/\]\((?![a-z]+:|#|\.|\/)/g, '](./')
