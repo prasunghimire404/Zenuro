@@ -1,11 +1,28 @@
-node_modules
-.next
-out
-.source
+# Dependencies and generated build output
+node_modules/
+.next/
+out/
+.source/
+content/
 next-env.d.ts
 *.tsbuildinfo
-content
+
+# Generated logo variants
 public/logo.svg
-public/icons
+public/icons/
 app/icon.svg
 app/apple-icon.png
+
+# Local assistant instructions
+AGENTS.md
+
+# Local tooling and environment files
+.wrangler/
+.vercel/
+.turbo/
+coverage/
+.env*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
