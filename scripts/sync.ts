@@ -75,10 +75,12 @@ const descriptions: Record<string, string> = {
 };
 
 for (const path of readdirSync(from, { recursive: true }) as string[]) {
-  if (!path.endsWith('.md')) continue;
+  // The CLI is private for now, so its page is not published
+  if (!path.endsWith('.md') || path === 'zenuro-cli.md') continue;
   let text = readFileSync(join(from, path), 'utf8').replace(/\r\n/g, '\n');
   const title = path === 'zenuro.md' ? 'zenuro' : text.match(/^# (.+)$/m)?.[1].replace(/[\[\]`]/g, '') ?? basename(path, '.md');
   text = text
+    .replace(/\[([^\]]+)\]\([^)]*zenuro-cli\.md\)/g, '$1')
     .replace(/^# .+$/m, '')
     .replace(/\]\((?:\.\.\/)+(Zenuro|Research)\//g, '](' + blob + '$1/')
     .replace(/\]\((?![a-z]+:|#|\.|\/)/g, '](./')
@@ -109,46 +111,76 @@ for (const path of readdirSync(from, { recursive: true }) as string[]) {
 const indexBody = [
   'Zenuro is a modular, Rust-native machine learning framework for tensors, automatic differentiation, neural networks, data processing, and model inference.',
   '',
-  '## Installation',
+  '## Start here',
   '',
-  'Install Rust and Cargo with [rustup](https://rustup.rs/) if you do not already have them. Create a Rust project:',
+  '1. [Install Zenuro](./installation.mdx) in a Cargo project.',
+  '2. [Train your first model](./quickstart.md).',
+  '3. [Choose the crates](./architecture.md) you need.',
+].join('\n');
+write('index.md', page('Introduction', indexBody, descriptions['index']));
+
+write('installation.mdx', page('Installation', [
+  'You need Rust and Cargo, which you can install with [rustup](https://rustup.rs/). Check the [requirements](./environment.md) for the supported version.',
+  '',
+  '## Create a project',
   '',
   '```sh title="terminal"',
   'cargo new my-ml-project',
   'cd my-ml-project',
   '```',
   '',
-  'Add Zenuro from crates.io:',
+  '## Add Zenuro',
   '',
-  '```sh title="terminal"',
-  'cargo add zenuro',
-  '```',
+  '<InstallCommand />',
   '',
-  'Or use the GitHub repository directly:',
+  'For a smaller dependency set, add a focused crate such as `zenuro-tensor` instead.',
   '',
-  '```sh title="terminal"',
-  'git clone https://github.com/prasunghimire404/ZenuroPackage.git',
-  '```',
-  '',
-  'Check the dependency, then try the umbrella crate from `src/main.rs`:',
-  '',
-  '```sh title="terminal"',
-  'cargo check',
-  '```',
+  'Next: [Quickstart](./quickstart.md).',
+].join('\n')));
+
+write('quickstart.md', page('Quickstart', [
+  'Train a small network to learn XOR. Start with the project from [Installation](./installation.mdx) and replace `src/main.rs`:',
   '',
   '```rust title="src/main.rs"',
   'use zenuro::prelude::*;',
   '',
   'fn main() -> Result<()> {',
-  '    let values = tensor(&[0.0, 1.0, 1.0, 0.0], &[2, 2])?;',
-  '    println!("{values}");',
+  '    let x = tensor(&[0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0], &[4, 2])?;',
+  '    let y = tensor(&[0.0, 1.0, 1.0, 0.0], &[4, 1])?;',
+  '',
+  '    let mut model = Sequential::new()',
+  '        .add(Linear::with_seed(2, 8, 101)?)',
+  '        .add(Tanh)',
+  '        .add(Linear::with_seed(8, 1, 102)?)',
+  '        .add(Sigmoid);',
+  '',
+  '    let history = Trainer::adam(&mut model, 0.05, Loss::Mse)',
+  '        .epochs(400)',
+  '        .log_every(100)',
+  '        .fit(&x, &y)?;',
+  '',
+  '    println!("Final loss: {:.6}", history.train_losses.last().unwrap());',
+  '    println!("Predictions:\\n{}", predict(&mut model, &x)?);',
   '    Ok(())',
   '}',
   '```',
   '',
-  'For a smaller dependency set, choose a focused crate such as `zenuro-tensor` or `zenuro-data`. See the [package guide](./zenuro.md), [architecture](./architecture.md), and [tech stack](./tech-stack.md).',
-].join('\n');
-write('index.md', page('Introduction', indexBody, descriptions['index']));
+  '```sh title="terminal"',
+  'cargo run --release',
+  '```',
+  '',
+  'The predictions should move toward 0, 1, 1 and 0.',
+].join('\n')));
+
+// Replaces the maintainer's machine notes from docs/environment.md
+write('environment.md', page('Requirements', [
+  '| Need | Supported |',
+  '| --- | --- |',
+  '| Rust | 1.98.1 or newer, 2021 edition |',
+  '| Operating system | Linux, Windows, macOS |',
+  '| GPU | Optional, through `wgpu` |',
+].join('\n'), descriptions['environment.md']));
+
 write('tech-stack.md', page('Tech stack', [
   '| Area | Technology |', '| --- | --- |',
   '| Framework | Rust 2021 Cargo workspace |',
@@ -160,7 +192,7 @@ write('tech-stack.md', page('Tech stack', [
 ].join('\n'), descriptions['tech-stack.md']));
 
 const groups: [string, string, string[]][] = [
-  ['Rocket', 'Get started', ['index', 'tech-stack', 'architecture', 'environment', 'zenuro-cli']],
+  ['Rocket', 'Get started', ['index', 'installation', 'quickstart', 'environment', 'architecture', 'tech-stack']],
   ['Umbrella', 'Umbrella package', ['zenuro']],
   ['Cpu', 'Core', ['zenuro-core', 'zenuro-math', 'zenuro-tensor', 'zenuro-gpu', 'zenuro-autograd']],
   ['BrainCircuit', 'Models and training', ['zenuro-nn', 'zenuro-loss', 'zenuro-optim', 'zenuro-train', 'zenuro-classic', 'zenuro-vision', 'zenuro-transformer']],
@@ -170,7 +202,7 @@ const groups: [string, string, string[]][] = [
   ['PencilRuler', 'Design', ['design', 'decisions']],
   ['FolderKanban', 'Project', ['benchmarks', 'journal']],
 ];
-const exists = (p: string) => existsSync(join(to, p)) || existsSync(join(to, p + '.md'));
+const exists = (p: string) => ['', '.md', '.mdx'].some((ext) => existsSync(join(to, p + ext)));
 const pages = groups.flatMap(([icon, name, items]) => {
   const found = items.filter(exists);
   return found.length ? ['---[' + icon + ']' + name + '---', ...found] : [];

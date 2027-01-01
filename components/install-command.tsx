@@ -1,83 +1,52 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Clipboard, Github, Package } from 'lucide-react';
-import {
-  CodeBlock,
-  CodeBlockTab,
-  CodeBlockTabs,
-  CodeBlockTabsList,
-  CodeBlockTabsTrigger,
-  Pre,
-} from 'fumadocs-ui/components/codeblock';
+import { Check, Clipboard, GitBranch, Package } from 'lucide-react';
+import { CodeBlockTab, CodeBlockTabs, CodeBlockTabsList, CodeBlockTabsTrigger } from 'fumadocs-ui/components/codeblock';
 
-type Source = 'cargo' | 'github';
+const repo = 'https://github.com/prasunghimire404/ZenuroPackage.git';
 
-const githubUrl = 'https://github.com/prasunghimire404/ZenuroPackage.git';
-const commands: Record<Source, string> = {
-  cargo: 'cargo add zenuro',
-  github: `git clone ${githubUrl}`,
-};
+const options = [
+  { id: 'cargo', label: 'Cargo', icon: Package, program: 'cargo', args: 'add zenuro' },
+  { id: 'clone', label: 'Git clone', icon: GitBranch, program: 'git', args: `clone ${repo}` },
+];
 
 export function InstallCommand() {
-  const [source, setSource] = useState<Source>('cargo');
-  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [active, setActive] = useState('cargo');
+  const [copied, setCopied] = useState(false);
 
-  async function copyCommand() {
-    const command = commands[source];
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(command);
-      } else {
-        throw new Error('Clipboard API unavailable');
-      }
-      setCopyStatus('copied');
-    } catch {
-      const field = document.createElement('textarea');
-      field.value = command;
-      field.setAttribute('readonly', '');
-      field.style.position = 'fixed';
-      field.style.opacity = '0';
-      document.body.appendChild(field);
-      field.select();
-      const copied = document.execCommand('copy');
-      field.remove();
-      setCopyStatus(copied ? 'copied' : 'failed');
-    }
-    window.setTimeout(() => setCopyStatus('idle'), 1800);
+  // Copies the command only, without the prompt
+  function copy() {
+    const option = options.find((o) => o.id === active)!;
+    navigator.clipboard.writeText(`${option.program} ${option.args}`).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }, () => {});
   }
 
   return (
-    <CodeBlockTabs
-      value={source}
-      onValueChange={(value) => setSource(value as Source)}
-      className="overflow-hidden"
-    >
-      <div className="flex items-center border-b px-0">
-        <CodeBlockTabsList className="min-w-0 flex-1 gap-0 border-0 px-0">
-          <CodeBlockTabsTrigger value="cargo" className="rounded-none px-3 py-3 data-active:bg-fd-primary/15 data-active:text-fd-primary"><Package aria-hidden="true" />Cargo</CodeBlockTabsTrigger>
-          <CodeBlockTabsTrigger value="github" className="rounded-none px-3 py-3 data-active:bg-fd-primary/15 data-active:text-fd-primary"><Github aria-hidden="true" />GitHub</CodeBlockTabsTrigger>
-        </CodeBlockTabsList>
-        <button
-          type="button"
-          onClick={copyCommand}
-          aria-label={copyStatus === 'copied' ? 'Copied command' : copyStatus === 'failed' ? 'Copy failed' : 'Copy command'}
-          title={copyStatus === 'copied' ? 'Copied' : copyStatus === 'failed' ? 'Copy failed' : 'Copy command'}
-          className="rounded-md p-1.5 text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground"
-        >
-          {copyStatus === 'copied' ? <Check className="size-4" /> : <Clipboard className="size-4" />}
+    <CodeBlockTabs value={active} onValueChange={setActive} className="not-prose overflow-hidden rounded-lg border bg-fd-card text-left">
+      <CodeBlockTabsList className="gap-1 border-b px-2 font-mono">
+        {options.map(({ id, label, icon: Icon }) => (
+          <CodeBlockTabsTrigger key={id} value={id} className="px-2 py-2.5">
+            <Icon aria-hidden="true" />{label}
+          </CodeBlockTabsTrigger>
+        ))}
+      </CodeBlockTabsList>
+      <div className="flex items-center gap-2 pr-2">
+        <div className="min-w-0 flex-1">
+          {options.map(({ id, program, args }) => (
+            <CodeBlockTab key={id} value={id} className="m-0 overflow-x-auto whitespace-nowrap px-4 py-3 font-mono text-sm">
+              <span className="select-none text-fd-muted-foreground">$ </span>
+              <span className="text-fd-primary">{program}</span> {args}
+            </CodeBlockTab>
+          ))}
+        </div>
+        <button type="button" onClick={copy} aria-label={copied ? 'Copied' : 'Copy command'}
+          className="rounded-md p-1.5 text-fd-muted-foreground hover:bg-fd-accent hover:text-fd-accent-foreground">
+          {copied ? <Check className="size-4" /> : <Clipboard className="size-4" />}
         </button>
       </div>
-      <CodeBlockTab value="cargo">
-        <CodeBlock allowCopy={false}>
-          <Pre className="whitespace-pre px-4"><code className="!flex-row !flex-nowrap !whitespace-pre"><span className="text-fd-primary">cargo</span> add zenuro</code></Pre>
-        </CodeBlock>
-      </CodeBlockTab>
-      <CodeBlockTab value="github">
-        <CodeBlock allowCopy={false}>
-          <Pre className="whitespace-pre px-4"><code className="!flex-row !flex-nowrap !whitespace-pre"><span className="text-fd-primary">git</span> clone <span className="text-fd-primary">{githubUrl}</span></code></Pre>
-        </CodeBlock>
-      </CodeBlockTab>
     </CodeBlockTabs>
   );
 }

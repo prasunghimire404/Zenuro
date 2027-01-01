@@ -2,6 +2,7 @@ import { DocsBody, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/docs/page';
 import defaultComponents, { createRelativeLink } from 'fumadocs-ui/mdx';
 import { notFound } from 'next/navigation';
 import { Code } from '@/components/code';
+import { InstallCommand } from '@/components/install-command';
 import type { Metadata } from 'next';
 import { absoluteSiteUrl, ogImageUrl } from '@/lib/seo';
 import { source } from '@/lib/source';
@@ -16,7 +17,7 @@ export default async function Page({ params }: Props) {
     <DocsPage toc={toc}>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsBody>
-        <MDX components={{ ...defaultComponents, pre: Code, a: createRelativeLink(source, page) }} />
+        <MDX components={{ ...defaultComponents, InstallCommand, pre: Code, a: createRelativeLink(source, page) }} />
       </DocsBody>
     </DocsPage>
   );
