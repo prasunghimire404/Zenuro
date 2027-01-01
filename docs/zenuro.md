@@ -1,8 +1,14 @@
 # `zenuro` (Umbrella Package)
 
-**Path:** [`Zenuro/crates/zenuro`](../Zenuro/crates/zenuro)
+Install the umbrella crate from crates.io:
 
-`zenuro` is the single-import umbrella package that re-exports Zenuro's core, math, tensor, autograd, loss, optimizer, neural network, and training crates, plus a `prelude` and `tensor(data, shape)` helper so training models in Rust looks as simple as Python.
+```sh
+cargo add zenuro
+```
+
+See the [package list](./README.md) for the other crates and their install commands.
+
+`zenuro` is the main Zenuro package. It gives you common types and tools through one dependency, including tensors, gradients, neural network layers, losses, optimizers, and training helpers.
 
 ## Re-exported Modules
 

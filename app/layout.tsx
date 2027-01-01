@@ -8,7 +8,7 @@ import './global.css';
 const sans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains-mono' });
 
-const description = 'A modular Rust machine learning framework for tensors, automatic differentiation, neural networks, GPU compute, data pipelines, and model inference.';
+const description = 'Use Zenuro to work with tensors, compute gradients, train neural networks, prepare data, and run model inference in Rust.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

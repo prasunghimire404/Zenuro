@@ -10,7 +10,7 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareSourceCode',
   name: 'Zenuro',
-  description: 'A modular Rust machine learning framework for tensors, automatic differentiation, neural networks, GPU compute, data pipelines, and model inference.',
+  description: 'Use Zenuro to work with tensors, compute gradients, train neural networks, prepare data, and run model inference in Rust.',
   url: siteUrl,
   codeRepository: repo,
   programmingLanguage: 'Rust',
@@ -40,7 +40,7 @@ export default function Home() {
               Machine learning in Rust, from tensor to server
             </h1>
             <p className="mt-6 max-w-xl text-balance text-lg text-fd-muted-foreground">
-              A modular Rust framework for tensors, automatic differentiation, neural networks, GPU compute, data pipelines, and model inference.
+              Work with tensors, compute gradients, train neural networks, prepare data, and run model inference in Rust.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <ButtonLink href="/docs">Get started<ArrowRight className="size-4" /></ButtonLink>
