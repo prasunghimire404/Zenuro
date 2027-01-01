@@ -27,3 +27,5 @@ coverage/
 .DS_Store
 Thumbs.db
 docs/zenuro-cli.md
+docs/journal.md
+docs/benchmarks.md

@@ -1,7 +1,7 @@
 import { Mail, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 
-const email = 'prasunghimire@gmail.com';
+const email = 'prasunghimire05@gmail.com';
 const repo = 'https://github.com/prasunghimire404/ZenuroPackage';
 
 const links = [
