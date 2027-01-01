@@ -13,7 +13,7 @@ import {
 
 type Source = 'cargo' | 'github';
 
-const githubUrl = 'https://github.com/prasunghimire404/Zenuro.git';
+const githubUrl = 'https://github.com/prasunghimire404/ZenuroPackage.git';
 const commands: Record<Source, string> = {
   cargo: 'cargo add zenuro',
   github: `git clone ${githubUrl}`,

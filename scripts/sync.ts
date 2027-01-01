@@ -4,7 +4,7 @@ import sharp from 'sharp';
 
 const from = join(import.meta.dir, '../docs');
 const to = join(import.meta.dir, '../content/docs');
-const blob = 'https://github.com/prasunghimire404/Zenuro/blob/main/';
+const blob = 'https://github.com/prasunghimire404/ZenuroPackage/blob/main/';
 
 // Logo: one SVG in ../assets becomes the favicon, navbar logo and PNG sizes
 const logo = join(import.meta.dir, '../assets/zenuron-logo.svg');
@@ -127,7 +127,7 @@ const indexBody = [
   'Or use the GitHub repository directly:',
   '',
   '```sh title="terminal"',
-  'git clone https://github.com/prasunghimire404/Zenuro.git',
+  'git clone https://github.com/prasunghimire404/ZenuroPackage.git',
   '```',
   '',
   'Check the dependency, then try the umbrella crate from `src/main.rs`:',

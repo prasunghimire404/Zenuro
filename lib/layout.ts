@@ -1,8 +1,7 @@
 import { createElement as h } from 'react';
-import { BookOpen } from 'lucide-react';
-import { Star } from 'lucide-react';
+import { BookOpen, Star } from 'lucide-react';
 
-export const repo = 'https://github.com/prasunghimire404/Zenuro';
+export const repo = 'https://github.com/prasunghimire404/ZenuroPackage';
 export const logo = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/logo.svg`;
 
 const title = h(
