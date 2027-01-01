@@ -188,8 +188,7 @@ write('tech-stack.md', page('Tech stack', [
   '| GPU | wgpu with WGSL kernels |',
   '| Serving | axum and tokio |',
   '| Data | csv, Parquet and Arrow |',
-  '| Tokenization | Hugging Face tokenizers |',
-  '| This site | Next.js, Fumadocs, Tailwind, Lucide, Bun |', '',
+  '| Tokenization | Hugging Face tokenizers |', '',
 ].join('\n'), descriptions['tech-stack.md']));
 
 const groups: [string, string, string[]][] = [

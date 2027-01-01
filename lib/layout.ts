@@ -1,6 +1,5 @@
 import { createElement as h } from 'react';
 import { BookOpen } from 'lucide-react';
-import { GitHubStarsLabel } from '@/components/github-stars-label';
 
 export const repo = 'https://github.com/prasunghimire404/ZenuroPackage';
 export const logo = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/logo.svg`;
@@ -21,9 +20,5 @@ export const layoutOptions = {
     text: h('span', { className: 'inline-flex items-center gap-1.5' }, h(BookOpen, { className: 'size-4' }), 'Docs'),
     url: '/docs',
     active: 'nested-url' as const,
-  }, {
-    text: h(GitHubStarsLabel),
-    url: repo,
-    external: true,
   }],
 };
