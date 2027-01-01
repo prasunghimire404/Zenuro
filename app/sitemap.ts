@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next';
 import { source } from '@/lib/source';
 import { absoluteSiteUrl, siteUrl } from '@/lib/seo';
 
+export const dynamic = 'force-static';
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: siteUrl, changeFrequency: 'weekly', priority: 1 },
