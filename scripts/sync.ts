@@ -24,6 +24,22 @@ const examples = join(web, 'examples');
 const exampleSource = join(web, '../Zenuro/examples/packages/src/bin');
 if (existsSync(exampleSource)) cpSync(exampleSource, examples, { recursive: true });
 
+// The umbrella version is the same program, importing through `zenuro::prelude`.
+// Only the math and stats items are not in the prelude.
+const toUmbrella = (code: string) => 'use zenuro::prelude::*;\n' + code.replace(/\r\n/g, '\n')
+  .replace(/^use zenuro_(?!math::|stats::)\w+::.*\n/gm, '')
+  .replace(/\bzenuro_(math|stats)::/g, 'zenuro::$1::')
+  .replace(/\bzenuro_core::Result\b/g, 'Result')
+  // The prelude's `Result` takes one type, so name the standard one for boxed errors
+  .replace(/-> Result<\(\), Box</g, '-> std::result::Result<(), Box<');
+if (existsSync(exampleSource)) {
+  const umbrella = join(web, '../Zenuro/examples/umbrella/src/bin');
+  mkdirSync(umbrella, { recursive: true });
+  for (const name of readdirSync(exampleSource)) {
+    writeFileSync(join(umbrella, name), toUmbrella(readFileSync(join(exampleSource, name), 'utf8')));
+  }
+}
+
 function exampleSection(crate: string) {
   const file = join(examples, crate + '.rs');
   if (!existsSync(file)) return '';
@@ -33,10 +49,15 @@ function exampleSection(crate: string) {
     .map((name) => name === 'serde_json' ? name : name.replace(/_/g, '-'));
   const add = ['cargo add ' + used.filter((name) => name !== 'tokio').join(' ')];
   if (used.includes('tokio')) add.push('cargo add tokio --features full');
-  return ['## Example', 'In a new project, add the packages this example uses:',
-    '```sh title="terminal"\n' + add.join('\n') + '\n```',
-    '```rust title="src/main.rs"\n' + code + '\n```',
-    '```sh title="terminal"\ncargo run\n```'].join('\n\n');
+  const umbrellaAdd = ['cargo add zenuro' + (used.includes('serde_json') ? ' serde_json' : ''), ...add.slice(1)];
+  // Neighbouring code blocks with the same tab name are shown together in one tab
+  const variant = (tab: string, commands: string[], source: string) => [
+    '```sh title="terminal" tab="' + tab + '" tab-group="crates"\n' + commands.join('\n') + '\n```',
+    '```rust title="src/main.rs" tab="' + tab + '"\n' + source + '\n```',
+    '```sh title="terminal" tab="' + tab + '"\ncargo run\n```'];
+  return ['## Example', 'In a new project, add the dependencies, replace `src/main.rs` and run it.',
+    ...variant('Individual packages', add, code),
+    ...variant('Umbrella crate', umbrellaAdd, toUmbrella(code))].join('\n\n');
 }
 
 rmSync(to, { recursive: true, force: true });
@@ -163,8 +184,8 @@ write('installation.mdx', page('Installation', [
   '## Create a project',
   '',
   '```sh title="terminal"',
-  'cargo new my-ml-project',
-  'cd my-ml-project',
+  'cargo new my-project',
+  'cd my-project',
   '```',
   '',
   '## Add Zenuro',
