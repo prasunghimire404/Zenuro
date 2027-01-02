@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import sharp from 'sharp';
 
@@ -18,6 +18,26 @@ for (const size of [32, 192, 512]) {
   await sharp(appIcon).resize(size, size).png().toFile(join(web, `public/icons/logo-${size}.png`));
 }
 await sharp(appIcon).resize(180, 180).png().toFile(join(web, 'app/apple-icon.png'));
+
+// Per-package examples live beside the crates. The copy in ./examples is committed so CI can build the site.
+const examples = join(web, 'examples');
+const exampleSource = join(web, '../Zenuro/examples/packages/src/bin');
+if (existsSync(exampleSource)) cpSync(exampleSource, examples, { recursive: true });
+
+function exampleSection(crate: string) {
+  const file = join(examples, crate + '.rs');
+  if (!existsSync(file)) return '';
+  const code = readFileSync(file, 'utf8').replace(/\r\n/g, '\n').trimEnd();
+  // The cargo add line is read from the code, so it always matches the imports
+  const used = [...new Set(code.match(/\b(?:zenuro_\w+|serde_json|tokio)\b/g))]
+    .map((name) => name === 'serde_json' ? name : name.replace(/_/g, '-'));
+  const add = ['cargo add ' + used.filter((name) => name !== 'tokio').join(' ')];
+  if (used.includes('tokio')) add.push('cargo add tokio --features full');
+  return ['## Example', 'In a new project, add the packages this example uses:',
+    '```sh title="terminal"\n' + add.join('\n') + '\n```',
+    '```rust title="src/main.rs"\n' + code + '\n```',
+    '```sh title="terminal"\ncargo run\n```'].join('\n\n');
+}
 
 rmSync(to, { recursive: true, force: true });
 
@@ -79,11 +99,20 @@ for (const path of readdirSync(from, { recursive: true }) as string[]) {
   // Not published: the CLI page, and internal design, decision, benchmark and journal notes
   if (!path.endsWith('.md') || /^(zenuro-cli\.md|benchmarks\.md|journal\.md|design\/|decisions\/)/.test(path)) continue;
   let text = readFileSync(join(from, path), 'utf8').replace(/\r\n/g, '\n');
+  // Source folder of a crate page, relative to the public repository root
+  const sourceDir = text.match(/^\*\*Path:\*\*.*?\(\.\.\/Zenuro\/([^)]+)\)/m)?.[1];
+  // Keep maintainer notes (decision records, research, fuzzing, benchmarks, test machines) off the site
+  text = text
+    .replace(/^\*\*Path:\*\*.*\n/m, '')
+    .replace(/^See \[ADR .*\n/gm, '')
+    .replace(/Following \[`Research[^)]*\), it separates/, 'It separates')
+    .replace(/^## (Fuzz Targets|Running Parity|Benchmarks|Hardware)[\s\S]*?(?=^## |(?![\s\S]))/gm, '');
   const title = path === 'zenuro.md' ? 'zenuro' : text.match(/^# (.+)$/m)?.[1].replace(/[\[\]`]/g, '') ?? basename(path, '.md');
   text = text
     .replace(/\[([^\]]+)\]\([^)]*(?:zenuro-cli\.md|benchmarks\.md|journal\.md|design\/[^)]*|decisions\/[^)]*)\)/g, '$1')
     .replace(/^# .+$/m, '')
-    .replace(/\]\((?:\.\.\/)+(Zenuro|Research)\//g, '](' + blob + '$1/')
+    .replace(/\]\((?:\.\.\/)+Zenuro\//g, '](' + blob)
+    .replace(/ --manifest-path Zenuro\/Cargo\.toml/g, '')
     .replace(/\]\((?![a-z]+:|#|\.|\/)/g, '](./')
     .replace(/^```(sh|bash|shell)[ \t]*$/gm, '```$1 title="terminal"')
     // File names: a first-line "// path.rs" comment wins, otherwise a sensible default.
@@ -104,7 +133,15 @@ for (const path of readdirSync(from, { recursive: true }) as string[]) {
   // Published crates get install instructions. zenuro-cli is not on crates.io.
   if (/^zenuro(-[a-z]+)?\.md$/.test(path) && path !== 'zenuro-cli.md') {
     const crate = basename(path, '.md');
-    text = '## Installation\n\n```sh title="terminal"\ncargo add ' + crate + '\n```\n\n[View ' + crate + ' on crates.io](https://crates.io/crates/' + crate + ')\n\n' + text;
+    // Same order on every package page: overview, install, usage, reference, dependencies
+    const [intro, ...sections] = text.replace(/^---[ \t]*$/gm, '').split(/^(?=## )/m);
+    const example = exampleSection(crate);
+    // A standalone example replaces the longer usage section
+    const kept = example ? [example, ...sections.filter((s) => !/^## (Usage|Quick Example)/.test(s))] : sections;
+    const rank = (s: string) => /^## (Example|Usage|Quick Example)/.test(s) ? 0 : /^## Dependencies/.test(s) ? 2 : 1;
+    const install = '## Installation\n\n```sh title="terminal"\ncargo add ' + crate + '\n```\n\n[View on crates.io](https://crates.io/crates/' + crate + ')'
+      + (sourceDir ? ' or [read the source](' + blob + sourceDir + ')' : '');
+    text = [intro, install, ...kept.sort((a, b) => rank(a) - rank(b))].map((s) => s.trim()).filter(Boolean).join('\n\n');
   }
   write(path === 'README.md' ? 'architecture.md' : path, page(title, text, descriptions[path]));
 }
@@ -171,6 +208,18 @@ write('quickstart.md', page('Quickstart', [
   '```',
   '',
   'The predictions should move toward 0, 1, 1 and 0.',
+  '',
+  '## Run an example',
+  '',
+  'To run the bundled examples, clone the source repository into a separate folder:',
+  '',
+  '```sh title="terminal"',
+  'git clone https://github.com/prasunghimire404/ZenuroPackage.git',
+  'cd ZenuroPackage',
+  'cargo run -p zenuro --example xor',
+  '```',
+  '',
+  'Replace `xor` with `linear_regression`, `logistic_regression`, `mlp_tabular`, `char_lm` or `small_transformer` to try another one.',
 ].join('\n')));
 
 // Replaces the maintainer's machine notes from docs/environment.md

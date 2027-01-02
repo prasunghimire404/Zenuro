@@ -46,24 +46,3 @@ For a smaller dependency set, choose a crate from the list below and run its `ca
 | [`zenuro-serve`](https://crates.io/crates/zenuro-serve) | HTTP server for model predictions. | `cargo add zenuro-serve` | [Guide](./zenuro-serve.md) |
 | [`zenuro-metrics`](https://crates.io/crates/zenuro-metrics) | Classification and regression metrics. | `cargo add zenuro-metrics` | [Guide](./zenuro-metrics.md) |
 | [`zenuro-plot`](https://crates.io/crates/zenuro-plot) | SVG charts for losses and model metrics. | `cargo add zenuro-plot` | [Guide](./zenuro-plot.md) |
-
-## Install the CLI
-
-The `zenuro` command-line app is in the source repository. It is not a crates.io package. Clone the repository and install the CLI from its workspace root:
-
-```sh
-git clone https://github.com/prasunghimire404/ZenuroPackage.git
-cd ZenuroPackage
-cargo install --path apps/zenuro-cli
-zenuro --help
-```
-
-See the [CLI guide](./zenuro-cli.md) for command examples.
-
-## Run an example
-
-From the cloned source repository, run:
-
-```sh
-cargo run -p zenuro --example xor
-```

@@ -1,14 +1,8 @@
 # `zenuro` (Umbrella Package)
 
-Install the umbrella crate from crates.io:
-
-```sh
-cargo add zenuro
-```
-
-See the [package list](./README.md) for the other crates and their install commands.
-
 `zenuro` is the main Zenuro package. It gives you common types and tools through one dependency, including tensors, gradients, neural network layers, losses, optimizers, and training helpers.
+
+See the [package list](./README.md) for the other crates.
 
 ## Re-exported Modules
 
@@ -44,16 +38,9 @@ See the [package list](./README.md) for the other crates and their install comma
 
 ---
 
-## Runnable Examples
+## More examples
 
-```bash
-cargo run -p zenuro --example xor
-cargo run -p zenuro --example linear_regression
-cargo run -p zenuro --example logistic_regression
-cargo run -p zenuro --example mlp_tabular
-cargo run -p zenuro --example char_lm
-cargo run -p zenuro --example small_transformer
-```
+The [quickstart](./quickstart.md) shows how to run the examples in the source repository.
 
 ## Quick Example (XOR in ~15 lines)
 

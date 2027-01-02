@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 const code = `let mut model = Sequential::new()
@@ -10,6 +11,18 @@ const code = `let mut model = Sequential::new()
 let history = Trainer::adam(&mut model, 0.05, Loss::Mse)
     .epochs(400)
     .fit(&x, &y)?;`;
+
+// Splitting on a capture group puts the matched tokens at the odd positions
+const highlighted = code
+  .split(/(\b(?:let|mut)\b|\b[A-Z]\w*|\b\d+(?:\.\d+)?\b|\b[a-z_]\w*(?=\())/)
+  .map((part, i) => {
+    if (i % 2 === 0) return part;
+    const color = /^(let|mut)$/.test(part) ? 'text-rose-700 dark:text-rose-300'
+      : /^[A-Z]/.test(part) ? 'text-teal-700 dark:text-teal-300'
+      : /^\d/.test(part) ? 'text-amber-700 dark:text-amber-300'
+      : 'text-violet-700 dark:text-violet-300';
+    return <span key={i} className={color}>{part}</span>;
+  });
 
 const samples = [['0, 0', 0], ['0, 1', 1], ['1, 0', 1], ['1, 1', 0]] as const;
 const TRAIN = 5000;
@@ -49,7 +62,7 @@ export function TrainingDemo() {
   return (
     <figure className="overflow-hidden rounded-xl border bg-fd-card text-left shadow-lg">
       <div className="grid md:grid-cols-[1.25fr_1fr]">
-        <pre className="overflow-x-auto border-b p-5 text-xs leading-6 md:border-b-0 md:border-r">{code}</pre>
+        <pre className="overflow-x-auto border-b p-5 text-xs leading-6 md:border-b-0 md:border-r"><code>{highlighted}</code></pre>
         <div className="p-5">
           <div className="flex justify-between text-sm tabular-nums">
             <span>Epoch {Math.round(t * 400)} of 400</span>
@@ -87,7 +100,8 @@ export function TrainingDemo() {
         </div>
       </div>
       <figcaption className="border-t px-5 py-3 text-xs text-fd-muted-foreground">
-        Illustration of training XOR. Run it: <code>cargo run --manifest-path Zenuro/Cargo.toml -p zenuro --example xor</code>
+        Illustration of training XOR.{' '}
+        <Link href="/docs/quickstart" className="text-fd-primary underline underline-offset-2">Run it yourself with the quickstart</Link>
       </figcaption>
     </figure>
   );

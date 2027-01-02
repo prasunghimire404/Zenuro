@@ -11,6 +11,6 @@ Axum + Tokio HTTP model-serving server with `spawn_blocking` prediction offloadi
 - `GET /metrics` -> Prometheus exposition output via `zenuro-monitor::MetricsRecorder` (`p50`/`p95`/`p99`)
 
 ## Deployment Steps
-1. Train & validate a checkpoint bundle (`model.safetensors` + `config.json`) via `zenuro train`.
+1. Train and validate a checkpoint bundle (`model.safetensors` + `config.json`).
 2. Initialize `Predictor::from_checkpoint(...)`, wrap in `AppState::from_predictor(predictor, arch, input_dim, max_batch_size)`, and call `serve(addr, state).await`.
 3. Verify readiness via `GET /health` and scrape `GET /metrics` from Prometheus.

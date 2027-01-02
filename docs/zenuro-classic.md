@@ -47,7 +47,7 @@
 
 ## Usage Example
 
-Run the end-to-end CSV -> Preprocess -> Train -> Evaluate example:
+From a clone of the repository (see the [quickstart](./quickstart.md)), run the end-to-end CSV -> Preprocess -> Train -> Evaluate example:
 
 ```bash
 cargo run -p zenuro-classic --example csv_end_to_end
